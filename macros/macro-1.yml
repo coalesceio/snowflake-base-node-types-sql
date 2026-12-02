@@ -1387,23 +1387,34 @@ macroString: |-
   {%- endmacro -%}
 
   {#===========================================================================
+    sqlview_differs(a, b): outputs "x" for every difference between two values, ignoring
+    any materializationType key at any depth (equal values short-circuit). Used by
+    sqlview_state_changed().
+  ===========================================================================#}
+  {%- macro sqlview_differs(a, b) -%}
+      {%- if a == b -%}
+      {%- elif a is mapping and b is mapping -%}
+          {%- for key in ((a.keys() | list) + (b.keys() | list)) | unique if key != 'materializationType' -%}
+              {{- sqlview_differs(a[key] if key in a else none, b[key] if key in b else none) -}}
+          {%- endfor -%}
+      {%- elif a is iterable and b is iterable and a is not string and b is not string
+              and a is not mapping and b is not mapping and (a | length) == (b | length) -%}
+          {%- for i in range(a | length) -%}
+              {{- sqlview_differs(a[i], b[i]) -}}
+          {%- endfor -%}
+      {%- else -%}
+          x
+      {%- endif -%}
+  {%- endmacro -%}
+
+  {#===========================================================================
     sqlview_state_changed(): true when currentState and desiredState differ in anything
-    other than node.materializationType. The view is always a view, so a stored
-    materialization type of "table" (no @materializationType on the node) is not a change.
+    other than a materialization type. The view is always a view, so a stored type of
+    "table" (no @materializationType) is not a change: on this node, or on an upstream
+    SQL View in its sources (dependencies and column lineage carry the upstream's type).
   ===========================================================================#}
   {%- macro sqlview_state_changed() -%}
-      {%- set ns = namespace(changed=false) -%}
-      {%- for key in (desiredState.keys() | list) + (currentState.keys() | list) -%}
-          {%- if key != 'node' and desiredState[key] != currentState[key] -%}
-              {%- set ns.changed = true -%}
-          {%- endif -%}
-      {%- endfor -%}
-      {%- for key in (desiredState.node.keys() | list) + (currentState.node.keys() | list) -%}
-          {%- if key != 'materializationType' and desiredState.node[key] != currentState.node[key] -%}
-              {%- set ns.changed = true -%}
-          {%- endif -%}
-      {%- endfor -%}
-      {{- ns.changed | lower -}}
+      {{- 'true' if sqlview_differs(desiredState, currentState) | trim | length > 0 else 'false' -}}
   {%- endmacro -%}
 
   {#===========================================================================
