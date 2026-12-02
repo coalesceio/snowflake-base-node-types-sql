@@ -1,2 +1,5 @@
 workspace.yml
 workspaces.yml
+.coa/
+CLAUDE.md
+AGENTS.md

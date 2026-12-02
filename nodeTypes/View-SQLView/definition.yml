@@ -16,21 +16,6 @@ metadata:
     annotations:
         node:
 
-        - name: materializationType
-          description: |-
-            • Materialization type of this node — always 𝘃𝗶𝗲𝘄.
-            • Added automatically when the node is created; keep it as @materializationType("view") so the node's metadata records a view (without it Coalesce defaults to table).
-            • Any other value fails create and run.
-          isRequired: true
-          parameters:
-            - name: type
-              type: string
-              isRequired: true
-              default: view
-              example: view
-              options:
-                - view
-
         - name: secure
           description: |-
             • Creates the view as a 𝗦𝗘𝗖𝗨𝗥𝗘 𝗩𝗜𝗘𝗪 — the definition is hidden from non-owners.
@@ -312,7 +297,6 @@ metadata:
           {%- macro ref_raw(location_name, node_name) -%}
             {% raw %}{{ ref('{% endraw %}{{ location_name }}{% raw %}', '{% endraw %}{{ node_name }}{% raw %}') }}{% endraw %}
           {%- endmacro -%}
-          @materializationType("view")
           SELECT
           {%- for dep in sources[0].dependencies %}
             {%- set outer = loop %}
