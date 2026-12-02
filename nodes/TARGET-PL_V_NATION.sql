@@ -4,5 +4,6 @@
 SELECT
     "W"."NATION_KEY"         AS "NATION_KEY",
     UPPER("W"."NATION_NAME") AS "NATION_NAME",
-    "W"."REGION_KEY"         AS "REGION_KEY"
+    "W"."REGION_ID"          AS "REGION_KEY",
+    "W"."NATION_COMMENT"     AS "NATION_COMMENT"
 FROM {{ ref('TARGET', 'PL_WRK_NATION') }} "W"
