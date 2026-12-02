@@ -9,7 +9,7 @@
 WITH "R" AS (
     SELECT DISTINCT "REGIONKEY" AS "RK" FROM {{ ref('SRC', 'Nation_Test_CamelCase') }}
 )
-SELECT DISTINCT
+SELECT
     "N"."NAtionKey" AS "NAtionKey" @description("Nation key - O'Brien's") @tag("PII", "col pii") @tag("OWNER", "team a"),
     UPPER("N"."name") AS "NAME_UPPER" @description("   "),
     "R"."RK" AS "RK" @tag("COST_CENTER", "cc-1")
