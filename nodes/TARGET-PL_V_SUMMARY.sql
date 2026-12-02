@@ -1,5 +1,6 @@
 @id("9941435f-75d0-4b74-ae7c-86d41c1c3b74")
 @nodeType("SQLView")
+@materializationType("view")
 @copyGrants
 @description("Pipeline: view on view joined to dimension")
 SELECT

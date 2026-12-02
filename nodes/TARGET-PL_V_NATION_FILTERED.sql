@@ -1,5 +1,6 @@
 @id("b8fc3c06-47eb-4565-8a41-9646a41a0df8")
 @nodeType("SQLView")
+@materializationType("view")
 @description("Pipeline: filtered view inserted between two views")
 SELECT
     "V"."NATION_KEY"     AS "NATION_KEY",

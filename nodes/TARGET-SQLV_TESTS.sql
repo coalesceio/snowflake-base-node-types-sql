@@ -1,5 +1,6 @@
 @id("27f556f0-63dd-42bc-8ea5-a5a3bdb9a5c8")
 @nodeType("SQLView")
+@materializationType("view")
 @disableTests
 @tests("SELECT 1 WHERE FALSE", true, "Before")
 @tests("SELECT 1 AS FAIL_ROW", true, "After")

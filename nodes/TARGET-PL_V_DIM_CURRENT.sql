@@ -1,5 +1,6 @@
 @id("da935bfb-a9e8-4e9a-89f2-d3d2959703b3")
 @nodeType("SQLView")
+@materializationType("view")
 @secure
 @description("Pipeline: current rows of the dimension")
 SELECT

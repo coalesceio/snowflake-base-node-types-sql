@@ -1,5 +1,6 @@
 @id("f0c9d3b8-e30d-4876-9f88-b72ace232358")
 @nodeType("SQLView")
+@materializationType("view")
 @description("Pipeline: view on work table")
 SELECT
     "W"."NATION_KEY"         AS "NATION_KEY",

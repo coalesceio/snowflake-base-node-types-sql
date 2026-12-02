@@ -1,5 +1,6 @@
 @id("2f3138eb-ebe0-4060-88ec-667a7c9debb5")
 @nodeType("SQLView")
+@materializationType("view")
 @description("Pipeline: new SQL view, existing Work view repointed to it")
 SELECT
     "V"."NATION_KEY"  AS "NATION_KEY",
