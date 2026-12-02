@@ -3,9 +3,9 @@ id: "1015"
 mappingDefinitions:
   SRC:
     database: TANVI_DEV
-    schema: QA
+    schema: SOURCE
   TARGET:
     database: TANVI_DEV
-    schema: TARGET
+    schema: QA
 name: View-SQL-Addition
 type: Environment
