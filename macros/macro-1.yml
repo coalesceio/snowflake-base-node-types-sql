@@ -1388,12 +1388,13 @@ macroString: |-
 
   {#===========================================================================
     sqlview_core_sql(state): the part of a view that can only change by recreating it —
-    column list, CTE, SELECT (DISTINCT, transforms, FROM/JOIN) and COPY GRANTS.
+    column list, CTE and SELECT (DISTINCT, transforms, FROM/JOIN).
     Comments, tags, SECURE and CHANGE_TRACKING are left out: they are altered in place.
+    COPY GRANTS is left out too: it only acts while a view is being (re)created, so changing
+    it alone does not touch the live view (metadata-only).
   ===========================================================================#}
   {%- macro sqlview_core_sql(state) -%}
       ( {%- for col in state.columns %}"{{ col.name }}"{%- if not loop.last -%}, {%- endif %}{%- endfor %} )
-      {%- if sqlview_flag(state, 'copyGrants') | trim == 'true' %} COPY GRANTS{% endif %}
       AS
       {{ state.sources[0].cteString }}
       SELECT {{ state.sources[0].selectModifier | default('', true) }}

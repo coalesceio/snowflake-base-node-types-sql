@@ -13,6 +13,15 @@ metadata:
     deployStrategy: advanced
     enableCTESupport: true
 
+    config:
+      - groupName: Options
+        items:
+        - type: materializationSelector
+          options:
+            - view
+          default: view
+          isRequired: true
+
     annotations:
         node:
 
@@ -25,7 +34,7 @@ metadata:
         - name: copyGrants
           description: |-
             • Adds 𝗖𝗢𝗣𝗬 𝗚𝗥𝗔𝗡𝗧𝗦 so privileges on the existing view are kept when it is recreated.
-            • Not set by default. Part of the view definition: adding or removing it recreates the view.
+            • Not set by default. Only used when the view is created or recreated: adding or removing it on its own is a metadata-only change.
           isRequired: false
 
         - name: changeTracking

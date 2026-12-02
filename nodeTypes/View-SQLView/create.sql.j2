@@ -48,7 +48,7 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {%- endif %}
 
         {%- if coreChanged %}
-            {# SQL, columns, DISTINCT or COPY GRANTS changed: recreate with the full definition #}
+            {# SQL, columns or DISTINCT changed: recreate with the full definition #}
             {{ sqlview_create_sql(desiredState, nsNodeVariables.desObjectNameFullPath) }}
         {%- else %}
             {# Comments, SECURE, CHANGE_TRACKING and tags: alter in place #}
