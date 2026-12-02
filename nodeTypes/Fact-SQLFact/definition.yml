@@ -17,6 +17,21 @@ metadata:
     annotations:
         node:
 
+        - name: materializationType
+          description: |-
+            • Controls node's materialization type — supports 𝘁𝗮𝗯𝗹𝗲, 𝘃𝗶𝗲𝘄, and 𝘁𝗿𝗮𝗻𝘀𝗶𝗲𝗻𝘁 𝘁𝗮𝗯𝗹𝗲.
+          isRequired: false
+          parameters:
+            - name: type
+              type: string
+              isRequired: true
+              default: table
+              example: transient table
+              options:
+                - table
+                - transient table
+                - view
+
         - name: writeMode
           description: |-
             • Controls how data is written to the target table.
