@@ -13,15 +13,6 @@ metadata:
     deployStrategy: advanced
     enableCTESupport: true
 
-    config:
-      - groupName: Options
-        items:
-        - type: materializationSelector
-          options:
-            - view
-          default: view
-          isRequired: true
-
     annotations:
         node:
 
@@ -306,6 +297,7 @@ metadata:
           {%- macro ref_raw(location_name, node_name) -%}
             {% raw %}{{ ref('{% endraw %}{{ location_name }}{% raw %}', '{% endraw %}{{ node_name }}{% raw %}') }}{% endraw %}
           {%- endmacro -%}
+          @materializationType("view")
           SELECT
           {%- for dep in sources[0].dependencies %}
             {%- set outer = loop %}

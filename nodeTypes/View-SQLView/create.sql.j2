@@ -8,9 +8,11 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
 {# == Node Type Description    : Creates a Snowflake view from custom SQL; alters it in place where possible  == #}
 {#---------------------------------------------------------------------------------------------#}
 
-{#- This node is always a view, regardless of the node's materialization type (no
-    @materializationType needed): point the shared nsNodeVariables at a view so the
-    shared tag/drop macros act on the live view (not a table clone) #}
+{#- This node is always a view, whatever the node's materialization type: point the shared
+    nsNodeVariables at a view so the shared tag/drop macros act on the live view (not a
+    table clone). The @materializationType("view") line the init template adds is not
+    checked here; it only keeps Coalesce's stored metadata matching the real VIEW, so an
+    unchanged node is not redeployed (Metadata Update-Default) on every deploy. #}
 {%- if desiredState %}
     {%- set nsNodeVariables.desiredMatType = 'view' %}
 {%- endif %}

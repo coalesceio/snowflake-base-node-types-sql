@@ -1,5 +1,6 @@
 @id("35fb8640-8996-4a75-b997-5d13213791f8")
 @nodeType("SQLView")
+@materializationType("view")
 SELECT
     "N"."NAtionKey" AS "NAtionKey",
     "N"."name" AS "name"
