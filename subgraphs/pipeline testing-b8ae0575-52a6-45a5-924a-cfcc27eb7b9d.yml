@@ -1,0 +1,13 @@
+fileVersion: 1
+id: "b8ae0575-52a6-45a5-924a-cfcc27eb7b9d"
+name: pipeline testing
+steps:
+  - fd361abf-27bd-41a9-923b-b6574c427611
+  - b80de41a-62df-4220-a0b5-28d64c40142b
+  - f0c9d3b8-e30d-4876-9f88-b72ace232358
+  - 049ecf4b-6b28-4409-b163-3dc660c61725
+  - da935bfb-a9e8-4e9a-89f2-d3d2959703b3
+  - 8b7ef2e8-d1ea-4e22-a5e6-cc0ac882da05
+  - 39838631-6b0b-4375-a680-66fc5c50f085
+  - 9941435f-75d0-4b74-ae7c-86d41c1c3b74
+type: Subgraph

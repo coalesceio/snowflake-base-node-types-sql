@@ -1,0 +1,8 @@
+@id("f0c9d3b8-e30d-4876-9f88-b72ace232358")
+@nodeType("SQLView")
+@description("Pipeline: view on work table")
+SELECT
+    "W"."NATION_KEY"         AS "NATION_KEY",
+    UPPER("W"."NATION_NAME") AS "NATION_NAME",
+    "W"."REGION_KEY"         AS "REGION_KEY"
+FROM {{ ref('TARGET', 'PL_WRK_NATION') }} "W"
