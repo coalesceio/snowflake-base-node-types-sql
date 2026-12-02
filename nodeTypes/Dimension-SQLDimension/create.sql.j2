@@ -39,7 +39,8 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
                 or currentMatType != desiredMatType
                 or nsNodeVariables.curObjectNameFullPath != nsNodeVariables.desObjectNameFullPath
                 or viewDefinitionChanged %}
-            {{ stage('Create ' + desiredMatType) }}
+            {# Create phase: runs after upstream nodes added in this deploy (a view reads them at create) #}
+            {{ stage('Create ' + desiredMatType, true, 'sql', 'create') }}
             CREATE OR REPLACE {{ desiredMatType }} {{ nsNodeVariables.desObjectNameFullPath }}
             {{ view_definition_sql(desiredState) }}
 

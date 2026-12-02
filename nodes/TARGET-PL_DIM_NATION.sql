@@ -1,6 +1,7 @@
 @id("049ecf4b-6b28-4409-b163-3dc660c61725")
 @nodeType("SQLDimension")
 @materializationType("table")
+@description("Pipeline: dimension table")
 SELECT
     0                                         AS "PL_DIM_NATION_KEY"   @id("e672a418-5fcb-4ac7-aceb-e2373f0a14a9") @isSurrogateKey,
     "V"."NATION_KEY"                          AS "NATION_KEY"          @id("1c119eec-38c1-4de7-b85f-840075119268") @isBusinessKey,
