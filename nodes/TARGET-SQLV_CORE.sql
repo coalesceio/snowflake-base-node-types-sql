@@ -3,5 +3,6 @@
 @description("core v1")
 SELECT
     "N"."NAtionKey" AS "NAtionKey",
-    "N"."name" AS "name"
+    "N"."name" AS "name",
+    "N"."REGIONKEY" AS "REGIONKEY"
 FROM {{ ref('SRC', 'Nation_Test_CamelCase') }} "N"

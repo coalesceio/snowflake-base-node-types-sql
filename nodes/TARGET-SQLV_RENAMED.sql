@@ -1,6 +1,6 @@
 @id("9d02d93a-b54c-469d-a86a-74c29149b653")
 @nodeType("SQLView")
-@description("rename v1")
+@description("rename v2")
 SELECT
     "N"."NAtionKey" AS "NAtionKey",
     "N"."name" AS "name"
