@@ -1,5 +1,11 @@
 fileVersion: 1
 id: "1015"
-mappingDefinitions: {}
+mappingDefinitions:
+  SRC:
+    database: TANVI_DEV
+    schema: QA
+  TARGET:
+    database: TANVI_DEV
+    schema: TARGET
 name: View-SQL-Addition
 type: Environment
