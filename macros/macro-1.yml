@@ -1430,10 +1430,17 @@ macroString: |-
     VIEW with column comments/tags, CHANGE_TRACKING, COPY GRANTS, COMMENT and WITH TAG.
     Snowflake fails CREATE VIEW with CHANGE_TRACKING = TRUE plus a view-level WITH TAG
     (internal error 300002), so with both the view tags go in a "Set View Tags" stage after.
+    deployPhase: pass 'create' when recreating an existing view, so it runs in the create
+    phase, after upstream nodes added in the same deploy (an existing view is otherwise
+    recreated in the alter phase, before a new upstream node exists, and fails).
   ===========================================================================#}
-  {%- macro sqlview_create_sql(state, objectPath) -%}
+  {%- macro sqlview_create_sql(state, objectPath, deployPhase='') -%}
       {%- set tagsAfterCreate = state.config.tag and sqlview_flag(state, 'changeTracking') | trim == 'true' -%}
+      {%- if deployPhase %}
+      {{ stage('Create View', true, 'sql', deployPhase) }}
+      {%- else %}
       {{ stage('Create View') }}
+      {%- endif %}
       CREATE OR REPLACE {% if sqlview_flag(state, 'secure') | trim == 'true' %}SECURE {% endif %}VIEW {{ objectPath }}
       (
           {%- for col in state.columns %}
@@ -1465,7 +1472,11 @@ macroString: |-
       {{ state.sources[0].join }}
       {%- if tagsAfterCreate %}
 
+      {%- if deployPhase %}
+      {{ stage('Set View Tags', true, 'sql', deployPhase) }}
+      {%- else %}
       {{ stage('Set View Tags') }}
+      {%- endif %}
       ALTER VIEW {{ objectPath }} SET TAG {{ tag_list(state.config.tag) }}
       {%- endif %}
       {%- set nsNodeVariables.metaDataChanged = true -%}

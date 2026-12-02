@@ -53,8 +53,9 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {%- endif %}
 
         {%- if coreChanged %}
-            {# SQL, columns or DISTINCT changed: recreate with the full definition #}
-            {{ sqlview_create_sql(desiredState, nsNodeVariables.desObjectNameFullPath) }}
+            {# SQL, columns or DISTINCT changed: recreate with the full definition, in the
+               create phase so upstream nodes added in this deploy exist first #}
+            {{ sqlview_create_sql(desiredState, nsNodeVariables.desObjectNameFullPath, 'create') }}
         {%- else %}
             {# Comments, SECURE, CHANGE_TRACKING and tags: alter in place #}
             {{ sqlview_alter_sql() }}
