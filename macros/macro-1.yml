@@ -1407,8 +1407,11 @@ macroString: |-
   {#===========================================================================
     sqlview_create_sql(state, objectPath): "Create View" — full CREATE OR REPLACE [SECURE]
     VIEW with column comments/tags, CHANGE_TRACKING, COPY GRANTS, COMMENT and WITH TAG.
+    Snowflake fails CREATE VIEW with CHANGE_TRACKING = TRUE plus a view-level WITH TAG
+    (internal error 300002), so with both the view tags go in a "Set View Tags" stage after.
   ===========================================================================#}
   {%- macro sqlview_create_sql(state, objectPath) -%}
+      {%- set tagsAfterCreate = state.config.tag and sqlview_flag(state, 'changeTracking') | trim == 'true' -%}
       {{ stage('Create View') }}
       CREATE OR REPLACE {% if sqlview_flag(state, 'secure') | trim == 'true' %}SECURE {% endif %}VIEW {{ objectPath }}
       (
@@ -1428,7 +1431,7 @@ macroString: |-
       {%- if state.node.description | trim | length > 0 %}
       COMMENT = '{{ state.node.description | escape }}'
       {%- endif %}
-      {%- if state.config.tag %}
+      {%- if state.config.tag and not tagsAfterCreate %}
       WITH TAG ({{ tag_list(state.config.tag) }})
       {%- endif %}
       AS
@@ -1439,6 +1442,11 @@ macroString: |-
           {%- if not loop.last -%}, {%- endif %}
       {%- endfor %}
       {{ state.sources[0].join }}
+      {%- if tagsAfterCreate %}
+
+      {{ stage('Set View Tags') }}
+      ALTER VIEW {{ objectPath }} SET TAG {{ tag_list(state.config.tag) }}
+      {%- endif %}
       {%- set nsNodeVariables.metaDataChanged = true -%}
   {%- endmacro -%}
 
