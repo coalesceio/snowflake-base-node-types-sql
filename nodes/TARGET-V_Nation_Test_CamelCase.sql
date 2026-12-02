@@ -1,6 +1,5 @@
 @id("7efe8b27-6064-44c5-8ada-f05c6372f4a3")
 @nodeType("SQLView")
-@materializationType("view")
 @secure
 @copyGrants
 @changeTracking

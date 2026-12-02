@@ -297,7 +297,6 @@ metadata:
           {%- macro ref_raw(location_name, node_name) -%}
             {% raw %}{{ ref('{% endraw %}{{ location_name }}{% raw %}', '{% endraw %}{{ node_name }}{% raw %}') }}{% endraw %}
           {%- endmacro -%}
-          @materializationType("view")
           SELECT
           {%- for dep in sources[0].dependencies %}
             {%- set outer = loop %}
