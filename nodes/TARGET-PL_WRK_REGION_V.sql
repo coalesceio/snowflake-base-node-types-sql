@@ -1,6 +1,6 @@
 @id("8b7ef2e8-d1ea-4e22-a5e6-cc0ac882da05")
 @nodeType("SQLWork")
-@materializationType("table")
+@materializationType("view")
 @description("Pipeline: work table (was view) on SQL view")
 SELECT
     "V"."REGION_KEY"        AS "REGION_KEY"   @id("4553bfdf-0042-4ffc-9626-b1eca01b294c"),
