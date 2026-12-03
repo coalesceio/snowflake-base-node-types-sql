@@ -1,7 +1,7 @@
 @id("6b4d2140-6717-4daf-a419-bbaac2f76ce3")
 @nodeType("SQLView")
 @materializationType("view")
-@description("refactor test v1")
+@description("refactor test v2")
 @secure
 @changeTracking
 @copyGrants
