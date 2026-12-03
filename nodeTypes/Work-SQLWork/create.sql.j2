@@ -29,10 +29,11 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {{ object_drop_sql() }}
 
         {# Did anything other than tags change? Render the view definition for both states
-           without tags and compare: equal output means only tags (or nothing in the DDL) changed #}
+           without tags and compare: equal output means only tags (or nothing in the DDL) changed.
+           view_compare_sql resolves ref() locations, so a same-schema location move is no change #}
         {%- set viewDefinitionChanged = currentState is not defined
                 or (currentState != desiredState
-                    and view_definition_sql(currentState, false) != view_definition_sql(desiredState, false)) %}
+                    and view_compare_sql(currentState, false) != view_compare_sql(desiredState, false)) %}
 
         {# CreateSQL for View #}
         {%- if currentState is not defined

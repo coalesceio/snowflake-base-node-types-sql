@@ -855,6 +855,29 @@ macroString: |-
   {%- endmacro -%}
 
   {#===========================================================================
+    view_compare_sql(state, withTags, withComments): view_definition_sql() for comparing two
+    states only, never for running. In the state, the SQL still holds the raw text
+    {{ ref('LOC', 'NODE') }} (Coalesce resolves refs after rendering), so a source moved to
+    another location that maps to the same database.schema would look like a changed
+    definition and recreate the view. Here every ref to a known location is rewritten to the
+    database.schema it maps to, so only a real path change counts.
+    Both states are rewritten with the desired (current environment) mapping, so a changed
+    mapping on its own is still no change, as before. A location missing from the mapping
+    is left as written, which is the plain view_definition_sql() comparison.
+  ===========================================================================#}
+  {%- macro view_compare_sql(state, withTags=true, withComments=true) -%}
+      {%- set ns = namespace(sql = view_definition_sql(state, withTags=withTags, withComments=withComments)) -%}
+      {%- for loc in desiredState.storageLocations | default([], true) -%}
+          {%- for fn in ['ref(', 'ref( ', 'ref_no_link(', 'ref_no_link( ', 'ref_link(', 'ref_link( '] -%}
+              {%- for q in ["'", '"'] -%}
+                  {%- set ns.sql = ns.sql | replace(fn ~ q ~ loc.name ~ q, 'ref(' ~ q ~ loc.database ~ '.' ~ loc.schema ~ q) -%}
+              {%- endfor -%}
+          {%- endfor -%}
+      {%- endfor -%}
+      {{- ns.sql -}}
+  {%- endmacro -%}
+
+  {#===========================================================================
     SECTION 6: Redeploy (advanced deploy strategy), in the order the stages run
   ===========================================================================#}
 

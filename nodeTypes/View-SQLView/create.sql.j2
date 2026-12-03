@@ -49,9 +49,10 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {%- set pathChanged = nsNodeVariables.curObjectNameFullPath != nsNodeVariables.desObjectNameFullPath %}
         {#- Recreate only when the definition changed: columns, CTE, SELECT. Comments, tags,
             SECURE and CHANGE_TRACKING are altered in place; COPY GRANTS only acts on a
-            (re)create, so on its own it is metadata-only #}
-        {%- set coreChanged = view_definition_sql(currentState, withTags=false, withComments=false)
-                           != view_definition_sql(desiredState, withTags=false, withComments=false) %}
+            (re)create, so on its own it is metadata-only. view_compare_sql resolves ref() locations, so
+            a source moved to a location with the same schema is no change #}
+        {%- set coreChanged = view_compare_sql(currentState, withTags=false, withComments=false)
+                           != view_compare_sql(desiredState, withTags=false, withComments=false) %}
 
         {# Renamed or moved: rename the view, keeping its grants #}
         {%- if pathChanged %}
