@@ -22,6 +22,10 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
     {%- set nsNodeVariables.alterObjectNameFullPath = nsNodeVariables.desObjectNameFullPath %}
 {%- endif %}
 
+{#- Object keyword used in every CREATE / ALTER / RENAME of this node (a materialized view
+    option would set 'MATERIALIZED VIEW' here) #}
+{%- set nsNodeVariables.viewKeyword = 'VIEW' %}
+
 {%- if desiredState %}
 
     {# Validate: the same name+location tag repeated on the same column/node is not allowed #}
@@ -43,12 +47,16 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {{ sqlview_ignored_annotations_check() }}
 
         {%- set pathChanged = nsNodeVariables.curObjectNameFullPath != nsNodeVariables.desObjectNameFullPath %}
-        {%- set coreChanged = sqlview_core_sql(currentState) != sqlview_core_sql(desiredState) %}
+        {#- Recreate only when the definition changed: columns, CTE, SELECT. Comments, tags,
+            SECURE and CHANGE_TRACKING are altered in place; COPY GRANTS only acts on a
+            (re)create, so on its own it is metadata-only #}
+        {%- set coreChanged = view_definition_sql(currentState, withTags=false, withComments=false)
+                           != view_definition_sql(desiredState, withTags=false, withComments=false) %}
 
         {# Renamed or moved: rename the view, keeping its grants #}
         {%- if pathChanged %}
             {{ stage('Rename View') }}
-            ALTER VIEW {{ nsNodeVariables.curObjectNameFullPath }}
+            ALTER {{ nsNodeVariables.viewKeyword }} {{ nsNodeVariables.curObjectNameFullPath }}
             RENAME TO {{ nsNodeVariables.desObjectNameFullPath }}
             {%- set nsNodeVariables.metaDataChanged = true %}
         {%- endif %}

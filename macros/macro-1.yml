@@ -134,15 +134,18 @@ macroString: |-
   ===========================================================================#}
 
   {#===========================================================================
-    get_boolean_config(flag): 'true' / 'false' for @flag, @flag(true) or @flag(false);
-    '' when absent. Usage: get_boolean_config('truncateBefore') | trim | lower == 'true'
+    get_boolean_config(flag, state): 'true' / 'false' for @flag, @flag(true) or @flag(false);
+    '' when absent. Reads the node's config, or state.config when a state is passed
+    (currentState / desiredState, to compare a flag before and after).
+    Usage: get_boolean_config('truncateBefore') | trim | lower == 'true'
   ===========================================================================#}
-  {%- macro get_boolean_config(flag) -%}
-      {%- if config[flag] is defined -%}
-          {%- if config[flag] is boolean -%}
-              {{- config[flag] | trim | lower -}}
-          {%- elif config[flag].parameters is defined and config[flag].parameters|length > 0 -%}
-              {{- config[flag].parameters[0] | trim | lower -}}
+  {%- macro get_boolean_config(flag, state=none) -%}
+      {%- set cfg = state.config if state is not none else config -%}
+      {%- if cfg[flag] is defined -%}
+          {%- if cfg[flag] is boolean -%}
+              {{- cfg[flag] | trim | lower -}}
+          {%- elif cfg[flag].parameters is defined and cfg[flag].parameters|length > 0 -%}
+              {{- cfg[flag].parameters[0] | trim | lower -}}
           {%- endif -%}
       {%- endif -%}
   {%- endmacro -%}
@@ -811,21 +814,31 @@ macroString: |-
   ===========================================================================#}
 
   {#===========================================================================
-    view_definition_sql(state, withTags): view column list, comments, tags and AS SELECT
-    for a state. withTags=false is used to detect tag-only changes. Surrogate key and
-    system columns (Dimension/Fact) select CAST(NULL AS <type>).
+    view_definition_sql(state, withTags, withComments, viewTags, changeTracking, copyGrants):
+    everything after "CREATE ... VIEW <path>" for a state — column list, view properties
+    and AS SELECT — in Snowflake's clause order. Surrogate key and system columns
+    (Dimension/Fact) select CAST(NULL AS <type>).
+      withTags=false       no column or view tags (detect tag-only changes)
+      withComments=false   no column or view comments (detect comment-only changes)
+      viewTags=false       no view-level WITH TAG (column tags kept)
+      changeTracking=true  CHANGE_TRACKING = TRUE
+      copyGrants=true      COPY GRANTS
+    The defaults give the output Work/Dimension/Fact views have always used. A new view
+    clause (e.g. a policy) belongs in its slot below, off by default.
   ===========================================================================#}
-  {%- macro view_definition_sql(state, withTags=true) -%}
+  {%- macro view_definition_sql(state, withTags=true, withComments=true, viewTags=true, changeTracking=false, copyGrants=false) -%}
       (
           {%- for col in state.columns %}
               "{{ col.name }}"
               {%- if withTags and col.tag %} WITH TAG ({{ tag_list(col.tag) }}){% endif %}
-              {%- if col.description | trim | length > 0 %} COMMENT '{{ col.description | escape }}'{% endif %}
+              {%- if withComments and col.description | trim | length > 0 %} COMMENT '{{ col.description | escape }}'{% endif %}
               {%- if not loop.last -%}, {%- endif %}
           {%- endfor %}
       )
-      {%- if state.node.description | trim | length > 0 %} COMMENT = '{{ state.node.description | escape }}'{% endif %}
-      {%- if withTags and state.config.tag %} WITH TAG ({{ tag_list(state.config.tag) }}){% endif %}
+      {%- if changeTracking %} CHANGE_TRACKING = TRUE{% endif %}
+      {%- if copyGrants %} COPY GRANTS{% endif %}
+      {%- if withComments and state.node.description | trim | length > 0 %} COMMENT = '{{ state.node.description | escape }}'{% endif %}
+      {%- if withTags and viewTags and state.config.tag %} WITH TAG ({{ tag_list(state.config.tag) }}){% endif %}
       AS
       {{ state.sources[0].cteString }}
       SELECT {{ state.sources[0].selectModifier | default('', true) }}
@@ -1366,25 +1379,10 @@ macroString: |-
   {%- endmacro -%}
 
   {#===========================================================================
-    SECTION 8: SQL View node (View-SQLView). New, view-only macros; nothing above is changed.
+    SECTION 8: SQL View node (View-SQLView). View-only macros. Shared macros reused:
+    view_definition_sql (view DDL), get_boolean_config (flags), tag_check_duplicates,
+    alter_tag_sql, object_drop_sql, alter_metadata_sql, run_tests.
   ===========================================================================#}
-
-  {#===========================================================================
-    sqlview_flag(state, flag): true when @flag, @flag(true) or @flag("true") is set on the
-    state's node (absent or @flag(false) -> false). Works on currentState or desiredState.
-  ===========================================================================#}
-  {%- macro sqlview_flag(state, flag) -%}
-      {%- set value = state.config[flag] if state and state.config is defined and state.config[flag] is defined else none -%}
-      {%- if value is none -%}
-          false
-      {%- elif value is boolean -%}
-          {{- value | lower -}}
-      {%- elif value is mapping and value.parameters is defined and value.parameters | length > 0 -%}
-          {{- 'false' if (value.parameters[0] | string | trim | lower) == 'false' else 'true' -}}
-      {%- else -%}
-          true
-      {%- endif -%}
-  {%- endmacro -%}
 
   {#===========================================================================
     sqlview_differs(a, b): outputs "x" for every difference between two values, ignoring
@@ -1418,78 +1416,47 @@ macroString: |-
   {%- endmacro -%}
 
   {#===========================================================================
-    sqlview_core_sql(state): the part of a view that can only change by recreating it —
-    column list, CTE and SELECT (DISTINCT, transforms, FROM/JOIN).
-    Comments, tags, SECURE and CHANGE_TRACKING are left out: they are altered in place.
-    COPY GRANTS is left out too: it only acts while a view is being (re)created, so changing
-    it alone does not touch the live view (metadata-only).
-  ===========================================================================#}
-  {%- macro sqlview_core_sql(state) -%}
-      ( {%- for col in state.columns %}"{{ col.name }}"{%- if not loop.last -%}, {%- endif %}{%- endfor %} )
-      AS
-      {{ state.sources[0].cteString }}
-      SELECT {{ state.sources[0].selectModifier | default('', true) }}
-      {%- for col in state.sources[0].columns %}
-          {{ get_source_transform(col) }} AS "{{ col.name }}"
-          {%- if not loop.last -%}, {%- endif %}
-      {%- endfor %}
-      {{ state.sources[0].join }}
-  {%- endmacro -%}
-
-  {#===========================================================================
-    sqlview_create_sql(state, objectPath): "Create View" — full CREATE OR REPLACE [SECURE]
-    VIEW with column comments/tags, CHANGE_TRACKING, COPY GRANTS, COMMENT and WITH TAG.
-    Snowflake fails CREATE VIEW with CHANGE_TRACKING = TRUE plus a view-level WITH TAG
-    (internal error 300002), so with both the view tags go in a "Set View Tags" stage after.
+    sqlview_create_sql(state, objectPath, deployPhase): "Create View" — CREATE OR REPLACE
+    [SECURE] <view keyword> <path> + the shared view_definition_sql(), then the post-create
+    steps, all in one deploy phase.
     deployPhase: pass 'create' when recreating an existing view, so it runs in the create
     phase, after upstream nodes added in the same deploy (an existing view is otherwise
     recreated in the alter phase, before a new upstream node exists, and fails).
+    Post-create steps: settings that cannot go in the CREATE run right after it, in order.
+    Today: Snowflake fails CREATE VIEW with CHANGE_TRACKING = TRUE plus a view-level WITH TAG
+    (internal error 300002), so with both the view tags are set after ("Set View Tags").
+    A later setting that is only alterable (e.g. data metric functions) is added to the list.
   ===========================================================================#}
   {%- macro sqlview_create_sql(state, objectPath, deployPhase='') -%}
-      {%- set tagsAfterCreate = state.config.tag and sqlview_flag(state, 'changeTracking') | trim == 'true' -%}
+      {%- set keyword = nsNodeVariables.viewKeyword -%}
+      {%- set secure = get_boolean_config('secure', state) | trim == 'true' -%}
+      {%- set changeTracking = get_boolean_config('changeTracking', state) | trim == 'true' -%}
+      {%- set copyGrants = get_boolean_config('copyGrants', state) | trim == 'true' -%}
+      {%- set tagsAfterCreate = state.config.tag and changeTracking -%}
+
+      {#- Post-create steps: [{name, sql}], run in order after the CREATE #}
+      {%- set postCreate = [] -%}
+      {%- if tagsAfterCreate -%}
+          {%- set postCreate = postCreate + [{'name': 'Set View Tags',
+                  'sql': 'ALTER ' ~ keyword ~ ' ' ~ objectPath ~ ' SET TAG ' ~ tag_list(state.config.tag)}] -%}
+      {%- endif -%}
+
       {%- if deployPhase %}
       {{ stage('Create View', true, 'sql', deployPhase) }}
       {%- else %}
       {{ stage('Create View') }}
       {%- endif %}
-      CREATE OR REPLACE {% if sqlview_flag(state, 'secure') | trim == 'true' %}SECURE {% endif %}VIEW {{ objectPath }}
-      (
-          {%- for col in state.columns %}
-              "{{ col.name }}"
-              {%- if col.tag %} WITH TAG ({{ tag_list(col.tag) }}){% endif %}
-              {%- if col.description | trim | length > 0 %} COMMENT '{{ col.description | escape }}'{% endif %}
-              {%- if not loop.last -%}, {%- endif %}
-          {%- endfor %}
-      )
-      {%- if sqlview_flag(state, 'changeTracking') | trim == 'true' %}
-      CHANGE_TRACKING = TRUE
-      {%- endif %}
-      {%- if sqlview_flag(state, 'copyGrants') | trim == 'true' %}
-      COPY GRANTS
-      {%- endif %}
-      {%- if state.node.description | trim | length > 0 %}
-      COMMENT = '{{ state.node.description | escape }}'
-      {%- endif %}
-      {%- if state.config.tag and not tagsAfterCreate %}
-      WITH TAG ({{ tag_list(state.config.tag) }})
-      {%- endif %}
-      AS
-      {{ state.sources[0].cteString }}
-      SELECT {{ state.sources[0].selectModifier | default('', true) }}
-      {%- for col in state.sources[0].columns %}
-          {{ get_source_transform(col) }} AS "{{ col.name }}"
-          {%- if not loop.last -%}, {%- endif %}
-      {%- endfor %}
-      {{ state.sources[0].join }}
-      {%- if tagsAfterCreate %}
+      CREATE OR REPLACE {% if secure %}SECURE {% endif %}{{ keyword }} {{ objectPath }}
+      {{ view_definition_sql(state, viewTags=not tagsAfterCreate, changeTracking=changeTracking, copyGrants=copyGrants) }}
 
+      {%- for step in postCreate %}
       {%- if deployPhase %}
-      {{ stage('Set View Tags', true, 'sql', deployPhase) }}
+      {{ stage(step.name, true, 'sql', deployPhase) }}
       {%- else %}
-      {{ stage('Set View Tags') }}
+      {{ stage(step.name) }}
       {%- endif %}
-      ALTER VIEW {{ objectPath }} SET TAG {{ tag_list(state.config.tag) }}
-      {%- endif %}
+      {{ step.sql }}
+      {%- endfor %}
       {%- set nsNodeVariables.metaDataChanged = true -%}
   {%- endmacro -%}
 
@@ -1497,16 +1464,18 @@ macroString: |-
     sqlview_alter_sql(): in-place alters on the (already renamed) view, each only when it
     changed: view comment, column comments, SECURE, CHANGE_TRACKING, then tags via the
     shared alter_tag_sql(). Columns are matched by id (the core is unchanged here).
+    A later alterable setting (e.g. a policy, a DMF) gets its own block here.
   ===========================================================================#}
   {%- macro sqlview_alter_sql() -%}
       {%- set viewPath = nsNodeVariables.desObjectNameFullPath -%}
+      {%- set keyword = nsNodeVariables.viewKeyword -%}
 
       {#- View comment #}
       {%- set desiredDescription = node.description if node.description | trim | length > 0 else '' -%}
       {%- set currentDescription = currentState.node.description if currentState.node.description | trim | length > 0 else '' -%}
       {%- if desiredDescription != currentDescription %}
           {{ stage('Edit View Description') }}
-          ALTER VIEW {{ viewPath }}
+          ALTER {{ keyword }} {{ viewPath }}
           {%- if desiredDescription | length > 0 %} SET COMMENT = '{{ desiredDescription | escape }}'
           {%- else %} UNSET COMMENT
           {%- endif %}
@@ -1522,7 +1491,7 @@ macroString: |-
               {%- set curColDesc = curCol.description if curCol.description | trim | length > 0 else '' -%}
               {%- if desColDesc != curColDesc %}
                   {{ stage('Edit Column Description: ' + desCol.name) }}
-                  ALTER VIEW {{ viewPath }}
+                  ALTER {{ keyword }} {{ viewPath }}
                   ALTER COLUMN "{{ desCol.name }}"
                   {%- if desColDesc | length > 0 %} COMMENT '{{ desColDesc | escape }}'
                   {%- else %} UNSET COMMENT
@@ -1532,19 +1501,19 @@ macroString: |-
           {%- endif -%}
       {%- endfor -%}
 
-      {#- SECURE #}
-      {%- set desiredSecure = sqlview_flag(desiredState, 'secure') | trim -%}
-      {%- if desiredSecure != sqlview_flag(currentState, 'secure') | trim %}
-          {{ stage('Set View Secure' if desiredSecure == 'true' else 'Unset View Secure') }}
-          ALTER VIEW {{ viewPath }} {{ 'SET' if desiredSecure == 'true' else 'UNSET' }} SECURE
+      {#- SECURE (absent and @secure(false) are both false) #}
+      {%- set desiredSecure = get_boolean_config('secure', desiredState) | trim == 'true' -%}
+      {%- if desiredSecure != (get_boolean_config('secure', currentState) | trim == 'true') %}
+          {{ stage('Set View Secure' if desiredSecure else 'Unset View Secure') }}
+          ALTER {{ keyword }} {{ viewPath }} {{ 'SET' if desiredSecure else 'UNSET' }} SECURE
           {%- set nsNodeVariables.metaDataChanged = true -%}
       {%- endif %}
 
       {#- CHANGE_TRACKING #}
-      {%- set desiredTracking = sqlview_flag(desiredState, 'changeTracking') | trim -%}
-      {%- if desiredTracking != sqlview_flag(currentState, 'changeTracking') | trim %}
+      {%- set desiredTracking = get_boolean_config('changeTracking', desiredState) | trim == 'true' -%}
+      {%- if desiredTracking != (get_boolean_config('changeTracking', currentState) | trim == 'true') %}
           {{ stage('Set View Change Tracking') }}
-          ALTER VIEW {{ viewPath }} SET CHANGE_TRACKING = {{ 'TRUE' if desiredTracking == 'true' else 'FALSE' }}
+          ALTER {{ keyword }} {{ viewPath }} SET CHANGE_TRACKING = {{ 'TRUE' if desiredTracking else 'FALSE' }}
           {%- set nsNodeVariables.metaDataChanged = true -%}
       {%- endif %}
 
