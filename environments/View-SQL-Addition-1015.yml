@@ -9,7 +9,7 @@ mappingDefinitions:
     schema: ST_SOURCE2
   SRC3:
     database: TANVI_DEV
-    schema: ST_SOURCE1
+    schema: ST_SOURCE2
   TGT1:
     database: TANVI_DEV
     schema: ST_TARGET1
@@ -18,7 +18,7 @@ mappingDefinitions:
     schema: ST_TARGET2
   TGT3:
     database: TANVI_DEV
-    schema: ST_TARGET1
+    schema: ST_TARGET2
   SRC:
     database: TANVI_DEV
     schema: SOURCE
