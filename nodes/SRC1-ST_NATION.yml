@@ -1,0 +1,92 @@
+fileVersion: 1
+id: 4c019957-cf9f-4343-a5e6-7cd0394bde3d
+name: ST_NATION
+operation:
+  database: TANVI_DEV
+  deployEnabled: true
+  description: ""
+  locationName: SRC1
+  metadata:
+    columns:
+      - acceptedValues:
+          strictMatch: true
+          values: []
+        appliedColumnTests: {}
+        columnReference:
+          columnCounter: 7cc00761-2be2-4b23-8914-6b97650a7249
+          stepCounter: 4c019957-cf9f-4343-a5e6-7cd0394bde3d
+        config: {}
+        dataType: NUMBER(38,0)
+        defaultValue: ""
+        description: ""
+        name: NATION_KEY
+        nullable: true
+        primaryKey: false
+        sourceColumnReferences:
+          - columnReferences: []
+            transform: ""
+        transform: ""
+        uniqueKey: false
+      - acceptedValues:
+          strictMatch: true
+          values: []
+        appliedColumnTests: {}
+        columnReference:
+          columnCounter: 317da4fe-2b9f-47ec-b8b7-bc5f5604657c
+          stepCounter: 4c019957-cf9f-4343-a5e6-7cd0394bde3d
+        config: {}
+        dataType: VARCHAR(25)
+        defaultValue: ""
+        description: ""
+        name: NATION_NAME
+        nullable: true
+        primaryKey: false
+        sourceColumnReferences:
+          - columnReferences: []
+            transform: ""
+        transform: ""
+        uniqueKey: false
+      - acceptedValues:
+          strictMatch: true
+          values: []
+        appliedColumnTests: {}
+        columnReference:
+          columnCounter: 348a7c6f-bc97-4b94-800f-8158b91e8c4b
+          stepCounter: 4c019957-cf9f-4343-a5e6-7cd0394bde3d
+        config: {}
+        dataType: NUMBER(38,0)
+        defaultValue: ""
+        description: ""
+        name: REGION_KEY
+        nullable: true
+        primaryKey: false
+        sourceColumnReferences:
+          - columnReferences: []
+            transform: ""
+        transform: ""
+        uniqueKey: false
+      - acceptedValues:
+          strictMatch: true
+          values: []
+        appliedColumnTests: {}
+        columnReference:
+          columnCounter: 19ea93b4-a5ad-4a5b-82c4-95605e0312ea
+          stepCounter: 4c019957-cf9f-4343-a5e6-7cd0394bde3d
+        config: {}
+        dataType: VARCHAR(10)
+        defaultValue: ""
+        description: ""
+        name: SOURCE_SCHEMA
+        nullable: true
+        primaryKey: false
+        sourceColumnReferences:
+          - columnReferences: []
+            transform: ""
+        transform: ""
+        uniqueKey: false
+  name: ST_NATION
+  schema: ST_SOURCE1
+  sqlType: Source
+  type: sourceInput
+  version: 1
+type: Node

@@ -3,3 +3,9 @@ fileVersion: 1
 locations:
   - SRC
   - TARGET
+  - TGT3
+  - TGT2
+  - TGT1
+  - SRC3
+  - SRC2
+  - SRC1

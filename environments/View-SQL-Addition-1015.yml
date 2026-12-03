@@ -1,6 +1,24 @@
 fileVersion: 1
 id: "1015"
 mappingDefinitions:
+  SRC1:
+    database: TANVI_DEV
+    schema: ST_SOURCE1
+  SRC2:
+    database: TANVI_DEV
+    schema: ST_SOURCE2
+  SRC3:
+    database: TANVI_DEV
+    schema: ST_SOURCE2
+  TGT1:
+    database: TANVI_DEV
+    schema: ST_TARGET1
+  TGT2:
+    database: TANVI_DEV
+    schema: ST_TARGET2
+  TGT3:
+    database: TANVI_DEV
+    schema: ST_TARGET2
   SRC:
     database: TANVI_DEV
     schema: SOURCE
