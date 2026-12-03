@@ -2,8 +2,9 @@
 @nodeType("SQLView")
 @materializationType("view")
 @description("core v1")
+@copyGrants
 SELECT
     "N"."NAtionKey" AS "NAtionKey",
-    "N"."name" AS "name",
+    UPPER("N"."name") AS "name",
     "N"."REGIONKEY" AS "REGIONKEY"
 FROM {{ ref('SRC', 'Nation_Test_CamelCase') }} "N"
