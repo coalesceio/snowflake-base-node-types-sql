@@ -5,7 +5,7 @@ operation:
   database: TANVI_DEV
   deployEnabled: true
   description: ""
-  locationName: SRC2
+  locationName: SRC1
   metadata:
     columns:
       - acceptedValues:

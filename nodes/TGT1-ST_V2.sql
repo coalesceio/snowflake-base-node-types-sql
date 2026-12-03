@@ -5,4 +5,4 @@
 SELECT
     "V"."NATION_KEY"    AS "NATION_KEY",
     "V"."SOURCE_SCHEMA" AS "SOURCE_SCHEMA"
-FROM {{ ref('TGT2', 'ST_V1') }} "V"
+FROM {{ ref('TGT1', 'ST_V1') }} "V"

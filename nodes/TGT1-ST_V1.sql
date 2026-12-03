@@ -8,4 +8,4 @@ SELECT
     "S"."NATION_KEY"    AS "NATION_KEY" @description("key"),
     "S"."NATION_NAME"   AS "NATION_NAME",
     "S"."SOURCE_SCHEMA" AS "SOURCE_SCHEMA"
-FROM {{ ref('SRC2', 'ST_NATION') }} "S"
+FROM {{ ref('SRC1', 'ST_NATION') }} "S"

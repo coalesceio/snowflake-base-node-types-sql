@@ -8,4 +8,4 @@ SELECT
     "V"."SOURCE_SCHEMA"                      AS "SOURCE_SCHEMA"       @id("20bb3791-fb4b-4462-b437-537f6ee95f9b"),
     CAST(CURRENT_TIMESTAMP AS TIMESTAMP)     AS "SYSTEM_CREATE_DATE"  @id("af568870-3efc-4bba-950a-13e399f31f6a") @isSystemCreateDate,
     CAST(CURRENT_TIMESTAMP AS TIMESTAMP)     AS "SYSTEM_UPDATE_DATE"  @id("c69d245f-ae19-4994-9de9-ca296ddef64c") @isSystemUpdateDate
-FROM {{ ref('TGT2', 'ST_V1') }} "V"
+FROM {{ ref('TGT1', 'ST_V1') }} "V"
