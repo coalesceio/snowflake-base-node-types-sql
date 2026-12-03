@@ -2,7 +2,6 @@
 @nodeType("SQLView")
 @materializationType("view")
 @description("core v1")
-@copyGrants
 SELECT
     "N"."NAtionKey" AS "NAtionKey",
     UPPER("N"."name") AS "name",

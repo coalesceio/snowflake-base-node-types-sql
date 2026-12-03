@@ -8,5 +8,5 @@
 @tag("CLASSIFICATION_TAG", 'internal')
 SELECT
     "N"."NAtionKey" AS "NAtionKey" @description("nation key") @tag("PII", 'col pii', "SRC"),
-    "N"."name"      AS "name"
+    UPPER("N"."name") AS "name"
 FROM {{ ref('SRC', 'Nation_Test_CamelCase') }} "N"
