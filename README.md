@@ -1420,6 +1420,18 @@ Snowflake can't add a `NOT NULL` column without a `DEFAULT` to a table that alre
 * **Changing `@nodeType` on a Deployed Node**:  
 The switch deploys as a metadata update — the existing table is kept, not rebuilt for the new type. Work/Fact → Dimension overwrites every row via the zero-key merge (no identity surrogate key), Dimension → Fact rewrites every row and its surrogate keys, and → Work appends duplicates on each run; only Work → Fact is safe. Drop and redeploy the table when changing a node's type.
 
+* **`@changeTracking` on a SQL View Also Turns It On for the Base Tables**:  
+Snowflake records changes on the tables a view reads, so adding `@changeTracking` (`ALTER VIEW ... SET CHANGE_TRACKING = TRUE`, or `CHANGE_TRACKING = TRUE` in the `CREATE VIEW`) also turns change tracking on for every base table the view reads. Removing the annotation sets it back to `FALSE` on the view only: the base tables keep change tracking on, because other views or streams may depend on it. The node never alters tables it doesn't own; to switch a base table off, run `ALTER TABLE <table> SET CHANGE_TRACKING = FALSE` on that table.
+
+* **`@notNull` and `@defaultValue` on a SQL View Are Ignored**:  
+A view can't enforce NOT NULL or hold a column default, so a SQL View ignores both annotations. When either is present, the deploy shows a non-failing **Ignored Annotations** warning listing the columns, and creates or alters the view without them. `@defaultValue` also makes every later deploy show the warning and a metadata-only update, even when nothing changed, because Coalesce compares the default with the view's columns and never finds it. Remove both annotations from SQL View columns for clean deploys.
+
+* **Backslashes in Descriptions**:  
+Snowflake reads a backslash in a comment as an escape character, so a single `\` in a node or column description is dropped (`C:\data` becomes `C:data`) and `\n` or `\t` turns into a new line or tab. To keep a backslash in the comment, write it twice in the description: `C:\\data`.
+
+* **`@materializationType` on a SQL View**:  
+A SQL View is always a view. Its template doesn't check `@materializationType`, so removing the annotation or changing it to another value (for example `table`) doesn't fail the deploy or change the view, and no warning is shown. Coalesce then records the node as something other than a view, so every deploy shows a metadata update step (no SQL runs), and Work, Dimension and Fact views that read the SQL View get a metadata-only update. Keep `@materializationType("view")`, which the SQL View's init template adds.
+
 * **Large or High-Precision Numbers in Test Values**:  
 An unquoted number in an annotation is read as a floating-point value, so integers beyond roughly 15–16 digits and decimals with more than about 16 significant digits are rounded before the test runs (e.g. `12345678901234567890` becomes `1.2345678901234567e+19`). Wrap such values in double quotes — `@accepted_values("12345678901234567890")` — to pass them through exactly.
 
