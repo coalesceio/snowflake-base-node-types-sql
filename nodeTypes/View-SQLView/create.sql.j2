@@ -8,11 +8,13 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
 {# == Node Type Description    : Creates a Snowflake view from custom SQL; alters it in place where possible  == #}
 {#---------------------------------------------------------------------------------------------#}
 
-{#- This node is always a view, regardless of the node's materialization type: the
-    @materializationType("view") line the init template adds only keeps Coalesce's metadata
-    in line with the real VIEW and is never checked here. Point the shared nsNodeVariables at
-    a view so the shared tag/drop macros act on the live view (not a table clone) #}
+{#- Point the shared nsNodeVariables at a view so the shared tag/drop macros act on the live
+    view (not a table clone) #}
 {%- if desiredState %}
+
+    {# Validate: the materialization type must be view #}
+    {{ validate_materialization_type(['view']) }}
+
     {%- set nsNodeVariables.desiredMatType = 'view' %}
 {%- endif %}
 {%- if currentState is defined and currentState %}
@@ -39,8 +41,7 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
         {# First deploy #}
         {{ sqlview_create_sql(desiredState, nsNodeVariables.desObjectNameFullPath) }}
 
-    {#- Materialization type is ignored: a node recorded as "table" (annotation missing, or not
-        yet picked up) is not a change, so an unchanged view gets no stages #}
+    {#- A materialization type difference alone is not a change #}
     {%- elif sqlview_state_changed() | trim == 'true' %}
 
         {# Warn (non-failing): @notNull / @defaultValue are ignored on a view #}

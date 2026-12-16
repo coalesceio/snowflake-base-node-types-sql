@@ -8,6 +8,9 @@ Coalesce permits you to copy and modify this script for the purposes of using wi
 {# == Node Type Description    : No load for a view; runs the configured data quality tests  == #}
 {#---------------------------------------------------------------------------------------------#}
 
+{# == Validate: the materialization type must be view == #}
+{{ validate_materialization_type(['view']) }}
+
 {# == Node-level tests with runOrder Before == #}
 {{ run_tests('Before') }}
 
